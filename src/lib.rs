@@ -515,7 +515,7 @@ pub enum Error {
         hti: usize,
     },
     /// A §6.4.4 Huffman table accumulated a 33rd entry, violating the
-    /// step 1(d)i bound ("If the number of entries in table HTS[hti] is
+    /// step 1(d)i bound ("If the number of entries in table `HTS[hti]` is
     /// already 32, stop. The stream is undecodable.").
     HuffmanTableFull {
         /// Zero-based table index (`hti`) that overflowed.
@@ -836,7 +836,7 @@ pub enum Error {
         residual: u64,
     },
     /// The §7.7.3 driver completed the `ti` loop with a coded block
-    /// `bi` whose `TIS[bi] != 64`. §7.7.3 states: "TIS[bi] MUST be 64
+    /// `bi` whose `TIS[bi] != 64`. §7.7.3 states: "`TIS[bi]` MUST be 64
     /// for every coded bi". Catches the case where a token stream
     /// ended mid-block.
     DctCoefficientBlockNotClosed {
@@ -4027,9 +4027,9 @@ impl HuffmanTable {
     /// prefix of another), which every conformant §6.4.4 table does.
     /// The flat node array and the depth-first (`0`-subtree before
     /// `1`-subtree) [`HuffmanEntry`] list are reconstructed so the result
-    /// is byte-for-byte what [`decode_one_huffman_table`] would have
+    /// is byte-for-byte what `decode_one_huffman_table` would have
     /// produced for the same codebook — in particular it re-serializes
-    /// through [`encode_one_huffman_table`] to the identical tree bits.
+    /// through `encode_one_huffman_table` to the identical tree bits.
     ///
     /// Returns [`Error::HuffmanCodeTooLong`] if any `len` exceeds 32, and
     /// [`Error::HuffmanTableFull`] if more than [`MAX_HUFFMAN_ENTRIES`]
@@ -13212,7 +13212,7 @@ fn crop_plane(
 /// * The luma crop window is `[PICX, PICX + PICW) × [PICY, PICY +
 ///   PICH)` (§6.2 steps 7–10 guarantee it lies inside `RPYW` × `RPYH`).
 /// * Each chroma crop window is the §4.4.4 round-up of that region,
-///   computed by [`chroma_crop_axis`]. For 4:4:4 it equals the luma
+///   computed by `chroma_crop_axis`. For 4:4:4 it equals the luma
 ///   window; for 4:2:0 / 4:2:2 it is the smallest chroma rectangle
 ///   covering every chroma sample whose luma footprint touches the
 ///   picture region.
@@ -13775,8 +13775,8 @@ impl SourceFrame {
 ///    each block's DC slot carries the residual the §7.7 token stream
 ///    transmits.
 /// 3. Write the §7.1 intra frame header and the §7.7.3 token stream
-///    ([`encode_dct_coefficients_inner`]) onto one shared
-///    [`BitWriter`]. An intra frame needs no §7.3 / §7.4 / §7.5 / §7.6
+///    (`encode_dct_coefficients_inner`) onto one shared
+///    `BitWriter`. An intra frame needs no §7.3 / §7.4 / §7.5 / §7.6
 ///    bits (every block is coded, every mode is `INTRA`, no motion
 ///    vectors, and `NQIS = 1`), exactly matching the decoder's
 ///    no-bit-read intra short-circuits.
@@ -17343,7 +17343,7 @@ fn encode_one_huffman_table(w: &mut BitWriter, table: &HuffmanTable) {
 ///
 /// The §6.1 common header (`0x82` + `"theora"`) is byte-aligned; the
 /// §6.4.5 body (steps 2–4) is a single bit-packed run written onto one
-/// [`BitWriter`], mirroring the shared-reader contract on the decode
+/// `BitWriter`, mirroring the shared-reader contract on the decode
 /// side (§6.4.1 LFLIMS, then §6.4.2 quantization parameters, then
 /// §6.4.4 Huffman tables, with no byte re-alignment between sections).
 /// Round-trips through [`decode_setup_header`] to an equal
@@ -18048,7 +18048,7 @@ enum HeaderState {
 /// The decoder is fed packets via
 /// [`send_packet`](oxideav_core::Decoder::send_packet) in bitstream
 /// order. Header packets (§6.1 most-significant-bit set) advance the
-/// internal [`HeaderState`]; once the identification (`0x80`) and setup
+/// internal `HeaderState`; once the identification (`0x80`) and setup
 /// (`0x82`) headers have been parsed the [`FrameDecoder`] is
 /// constructed and subsequent video-data packets (most-significant-bit
 /// clear) are queued for decoding. Each
@@ -18058,7 +18058,7 @@ enum HeaderState {
 ///
 /// When the three header packets arrive in a container's setup
 /// bytes rather than as leading stream packets, hand them to
-/// [`send_packet`] ahead of the data packets — the dispatch is purely
+/// [`send_packet`](oxideav_core::Decoder::send_packet) ahead of the data packets — the dispatch is purely
 /// per-packet on the §6.1 type bit, so either carriage works.
 pub struct TheoraDecoder {
     codec_id: oxideav_core::CodecId,
@@ -18242,14 +18242,14 @@ impl oxideav_core::Decoder for TheoraDecoder {
 }
 
 /// `make_decoder` factory plugged into the registry. Parses the three
-/// §6 header packets from [`CodecParameters::extradata`] when present;
+/// §6 header packets from [`CodecParameters::extradata`](oxideav_core::CodecParameters::extradata) when present;
 /// otherwise returns a decoder awaiting the headers as leading stream
 /// packets.
 ///
 /// Two extradata layouts are read (see `split_extradata_headers`): the
 /// three header packets each prefixed by a 16-bit big-endian length, and
 /// the laced form a container hands over (Ogg, Matroska). When `extradata` is empty the
-/// decoder collects the headers from [`Decoder::send_packet`]
+/// decoder collects the headers from [`Decoder::send_packet`](oxideav_core::Decoder::send_packet)
 /// (dispatched per the §6.1 type bit), so callers whose container hands
 /// the headers inline still work.
 pub fn make_decoder(
@@ -18406,7 +18406,7 @@ fn top_down_plane_to_lower_left(
 /// header packets — §6.2 identification, §6.3 comment, §6.4 setup — via
 /// [`encode_identification_header`] / [`encode_comment_header`] /
 /// [`encode_setup_header`] and queues them as the first three output
-/// packets (each flagged [`PacketFlags::header`]). Every
+/// packets (each flagged [`PacketFlags::header`](oxideav_core::packet::PacketFlags::header)). Every
 /// [`send_frame`](oxideav_core::Encoder::send_frame) then turns a
 /// top-down [`oxideav_core::VideoFrame`] (at the coded,
 /// macro-block-aligned dimensions) into one §7 video-data packet.
@@ -20422,7 +20422,7 @@ impl oxideav_core::Encoder for TheoraEncoder {
 
 /// `make_encoder` factory plugged into the registry. Builds a
 /// [`TheoraEncoder`] from the identification (and optionally setup)
-/// header carried in [`CodecParameters::extradata`] (the same
+/// header carried in [`CodecParameters::extradata`](oxideav_core::CodecParameters::extradata) (the same
 /// length-prefixed header chain `make_decoder` consumes), at the
 /// frame-level quantization index from the `qi` codec option (default
 /// 32).
